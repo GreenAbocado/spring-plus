@@ -54,3 +54,29 @@ weather의 경우 null이나 공백일 경우 null로, 시작-종료일의 경�
 @After -> @Before로 변경하고 포인트컷을 changeUserRole()의 경로로 변경하였습니다.
 
 
+## Level.2
+
+6. JPA Cascade  
+Manager<->Todo 양방향 연관관계에서 저장을 한 번에 편리하게 하기 위해 cascade를 도입하였습니다.  
+요구사항에서 저장만 요구하고 있으므로 CascadeType.PERSIST로 적용하였고, 이미 생성자에서 양쪽을 맞춰주고 있기에 따로 편의 메서드는 구현하지 않았습니다.
+
+
+7. N+1  
+기존 댓글 조회시에 JPQL은 일반 Join만 수행하고 따로 User를 가져오지 않아 이후 User 접근 마다 쿼리 발생으로 N+1문제가 발생합니다.  
+이를 막기 위해 Fetch Join을 통해 첫 조회 시 User까지 모두 끌고와서 N+1문제를 해결했습니다.
+Comment의 경우 user_id가 이미 null 불가이기에 따로 Left Join을 설정하진 않았습니다.
+
+
+8. QueryDSL
+기존에 JPQL로 작성된 findByIdWithUser를 QueryDSL로 변경하였습니다.  
+Fetch Join을 사용하여 Join된 User까지 같이 끌고와 이후 응답 DTO 생성 시 추가 쿼리가 나가는 것을 방지하였습니다.
+
+
+9. Spring Security  
+기존에 JwtFilter에서 수행했던 인증/인가를 Spring Security를 도입하여 변경하였습니다.  
+JwtFilter는 토큰이 존재하면 Authentication 객체를 만들어 넘기고 없으면 그냥 넘기는 구조로, 이후 AuthorizationFilter에 의해서 걸러지게 하였습니다.  
+<br>
+에러 응답의 경우 필터에서 직접 응답하지 않고 우선 넘긴 후 AuthorizationFilter에서 걸러져
+인증/인가 예외로 번역된 후 커스텀 AuthenticationEntryPoint/AccessDeniedHandler가 처리하도록 하였습니다.  
+<br>
+응답의 경우 간결한 구조를 유지하기 위해 클라이언트에게 필요한 응답 3개로만 분리하여 사용하였습니다. (토큰이 존재하지 않음, 무효 토큰, 만료 토큰)
