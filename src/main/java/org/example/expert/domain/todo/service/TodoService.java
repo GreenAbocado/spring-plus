@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.example.expert.client.WeatherClient;
 import org.example.expert.domain.common.dto.AuthUser;
 import org.example.expert.domain.common.exception.InvalidRequestException;
+import org.example.expert.domain.todo.dto.request.TodoCondRequest;
 import org.example.expert.domain.todo.dto.request.TodoSaveRequest;
 import org.example.expert.domain.todo.dto.request.TodoSearchCondition;
+import org.example.expert.domain.todo.dto.response.TodoCondResponse;
 import org.example.expert.domain.todo.dto.response.TodoResponse;
 import org.example.expert.domain.todo.dto.response.TodoSaveResponse;
 import org.example.expert.domain.todo.entity.Todo;
@@ -82,4 +84,8 @@ public class TodoService {
                 todo.getModifiedAt()
         );
     }
+
+	public Page<TodoCondResponse> getTodosByCond(Pageable pageable, TodoCondRequest cond) {
+		return todoRepository.findByCondition(pageable, cond);
+	}
 }
