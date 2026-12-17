@@ -54,18 +54,7 @@ public class TodoService {
     public Page<TodoResponse> getTodos(int page, int size, TodoSearchCondition condition) {
         Pageable pageable = PageRequest.of(page - 1, size);
 
-        Page<Todo> todos = todoRepository.findAllByOrderByModifiedAtDesc(
-			pageable, condition.getWeather(), condition.getStartDate(), condition.getEndDate());
-
-        return todos.map(todo -> new TodoResponse(
-                todo.getId(),
-                todo.getTitle(),
-                todo.getContents(),
-                todo.getWeather(),
-                new UserResponse(todo.getUser().getId(), todo.getUser().getEmail()),
-                todo.getCreatedAt(),
-                todo.getModifiedAt()
-        ));
+		return todoRepository.findAllByOrderByModifiedAtDesc(pageable, condition);
     }
 
     public TodoResponse getTodo(long todoId) {
